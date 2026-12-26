@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ShoppingAssistant.Api",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Start dependencies and build ShoppingAssistant.Api",
+      "program": "${workspaceFolder}/ShoppingAssistant.Api/bin/Debug/net10.0/ShoppingAssistant.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/ShoppingAssistant.Api",
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5125",
+        "Llama__BaseUrl": "http://localhost:8080",
+        "Apis__SearchBaseUrl": "http://localhost:1080",
+        "Apis__ItemsBaseUrl": "http://localhost:1080"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+meta {
+  name: Search Products
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{mockServerBaseUrl}}/products/search?q={{searchQuery}}
+  body: none
+  auth: none
+}

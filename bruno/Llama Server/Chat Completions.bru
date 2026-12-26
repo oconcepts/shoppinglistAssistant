@@ -1,0 +1,28 @@
+meta {
+  name: Chat Completions
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{llamaBaseUrl}}/v1/chat/completions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "qwen3.5",
+    "temperature": 0,
+    "messages": [
+      {
+        "role": "system",
+        "content": "Return JSON only."
+      },
+      {
+        "role": "user",
+        "content": "Return a shopping list action."
+      }
+    ]
+  }
+}

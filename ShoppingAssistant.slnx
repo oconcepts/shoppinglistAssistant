@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ShoppingAssistant.Api/ShoppingAssistant.Api.csproj" />
+  <Project Path="ShoppingAssistant.IntegrationTests/ShoppingAssistant.IntegrationTests.csproj" />
+  <Project Path="ShoppingAssistant.UnitTests/ShoppingAssistant.UnitTests.csproj" />
+</Solution>

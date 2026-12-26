@@ -1,0 +1,105 @@
+[
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/products/search",
+      "queryStringParameters": {
+        "q": [".*[Tt]omat.*"]
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"products\":[{\"id\":\"tomatoes\",\"title\":\"Tomatoes\",\"images\":{},\"packaging\":\"1 kg\"}]}"
+    },
+    "priority": 10
+  },
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/products/search",
+      "queryStringParameters": {
+        "q": [".*[Ww]ater.*"]
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"products\":[{\"id\":\"water\",\"title\":\"Water\",\"images\":{},\"packaging\":\"1 L\"}]}"
+    },
+    "priority": 10
+  },
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/products/search",
+      "queryStringParameters": {
+        "q": [".*[Mm]ilk.*"]
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"products\":[{\"id\":\"milk\",\"title\":\"Milk\",\"images\":{},\"packaging\":\"1 L\"}]}"
+    },
+    "priority": 10
+  },
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/products/search"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"products\":[{\"id\":\"oat-milk\",\"title\":\"Oat Milk\",\"images\":{},\"packaging\":\"1 L\"}]}"
+    }
+  },
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/lists/lst-empty"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"items\":[]}"
+    }
+  },
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/lists/.*"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"items\":[{\"id\":\"item-1\",\"name\":\"Oat Milk\"}]}"
+    }
+  },
+  {
+    "httpRequest": {
+      "method": "PATCH",
+      "path": "/lists/.*"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"updated\":true}"
+    }
+  }
+]

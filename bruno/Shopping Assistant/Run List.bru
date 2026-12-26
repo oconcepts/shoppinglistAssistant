@@ -1,0 +1,18 @@
+meta {
+  name: Run Shopping List
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{apiBaseUrl}}/api/list/run
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "listId": "{{listId}}",
+    "message": "Search oat milk and add it to my list"
+  }
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Add Items to List
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{mockServerBaseUrl}}/lists/{{listId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "items": [
+      "Oat Milk"
+    ]
+  }
+}

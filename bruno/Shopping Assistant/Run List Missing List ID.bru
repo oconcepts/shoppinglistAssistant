@@ -1,0 +1,18 @@
+meta {
+  name: Run Shopping List - Missing List ID
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{apiBaseUrl}}/api/list/run
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "listId": "",
+    "message": "Search oat milk"
+  }
+}

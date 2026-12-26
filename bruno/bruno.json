@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Shopping Assistant",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

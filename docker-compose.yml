@@ -1,0 +1,60 @@
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    ports:
+      - "${LLAMA_PORT:-8080}:8080"
+    environment:
+      LLAMA_ARG_MODEL: /models/qwen3.5.gguf
+      LLAMA_ARG_HOST: 0.0.0.0
+      LLAMA_ARG_PORT: 8080
+    volumes:
+      - llama-models:/models
+    depends_on:
+      model-downloader:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  model-downloader:
+    image: curlimages/curl:8.17.0
+    user: "0:0"
+    command: ["-fL", "-o", "/models/qwen3.5.gguf", "${LLAMA_MODEL_URL}"]
+    volumes:
+      - llama-models:/models
+    restart: "no"
+
+  mockserver:
+    image: mockserver/mockserver:5.15.0
+    ports:
+      - "${MOCKSERVER_PORT:-1080}:1080"
+    environment:
+      MOCKSERVER_INITIALIZATION_JSON_PATH: /config/expectations.json
+      MOCKSERVER_SERVER_PORT: 1080
+    volumes:
+      - ./mockserver/expectations.json:/config/expectations.json:ro
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${API_PORT:-8081}:8080"
+    environment:
+      Llama__BaseUrl: http://llama-server:8080
+      Llama__Model: qwen3.5
+      Apis__SearchBaseUrl: "${SEARCH_API_BASE_URL:-http://mockserver:1080}"
+      Apis__ItemsBaseUrl: "${ITEMS_API_BASE_URL:-http://mockserver:1080}"
+      Web__BaseUrl: "${WEB_BASE_URL:-https://app.example.com}"
+    depends_on:
+      llama-server:
+        condition: service_healthy
+      model-downloader:
+        condition: service_completed_successfully
+      mockserver:
+        condition: service_started
+
+volumes:
+  llama-models:

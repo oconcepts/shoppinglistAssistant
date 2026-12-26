@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start ShoppingAssistant dependencies",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "compose",
+        "--env-file",
+        ".env",
+        "up",
+        "--detach",
+        "--wait",
+        "llama-server",
+        "mockserver"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build ShoppingAssistant.Api",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/ShoppingAssistant.Api/ShoppingAssistant.Api.csproj"
+      ],
+      "options": {
+        "env": {
+          "DOTNET_ROOT": "${env:HOME}/.dotnet",
+          "PATH": "${env:HOME}/.dotnet:${env:PATH}"
+        }
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Start dependencies and build ShoppingAssistant.Api",
+      "dependsOn": [
+        "Start ShoppingAssistant dependencies",
+        "Build ShoppingAssistant.Api"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}
