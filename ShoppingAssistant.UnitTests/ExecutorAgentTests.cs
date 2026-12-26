@@ -155,8 +155,10 @@ public sealed class ExecutorAgentTests
         Assert.Equal("Milk", Assert.Single(items.AddedItems).Title);
     }
 
-    [Fact]
-    public async Task PlannerReportedDuplicateSkipsPatch()
+    [Theory]
+    [InlineData("oat-milk", "Different title")]
+    [InlineData("other-product", " OAT MILK ")]
+    public async Task ExistingProductIdOrTitleSkipsPatch(string existingId, string existingTitle)
     {
         var search = new StubSearchApi
         {
@@ -164,16 +166,15 @@ public sealed class ExecutorAgentTests
         };
         var items = new StubShoppingListApi
         {
-            ExistingItems = [new Product { Id = "oat-milk", Title = "Oat Milk" }]
+            ExistingItems = [new Product { Id = existingId, Title = existingTitle }]
         };
         var planner = new StubPlanner
         {
             Validation = new ProductValidationResult
             {
-                ShouldAdd = false,
-                AlreadyInList = true,
-                ProductId = "oat-milk",
-                Reason = "Product is already in the shopping list."
+                ShouldAdd = true,
+                AlreadyInList = false,
+                ProductId = "oat-milk"
             }
         };
         var executor = CreateExecutor(search, items, planner);
@@ -189,7 +190,7 @@ public sealed class ExecutorAgentTests
         Assert.False(items.AddCalled);
         var outcome = Assert.Single(outcomes);
         Assert.False(outcome.Ok);
-        Assert.Equal("Product is already in the shopping list.", outcome.Error);
+        Assert.Equal("Selected product is already in the shopping list.", outcome.Error);
     }
 
     [Fact]
@@ -221,8 +222,43 @@ public sealed class ExecutorAgentTests
             CancellationToken.None));
 
         Assert.False(outcome.Ok);
-        Assert.Equal("Planner did not select a search result.", outcome.Error);
+        Assert.Equal("Planner did not select a product from the search results.", outcome.Error);
         Assert.False(items.AddCalled);
+    }
+
+    [Fact]
+    public async Task IgnoresPlannerDuplicateReasonWhenSelectedProductDoesNotMatchExistingList()
+    {
+        var search = new StubSearchApi
+        {
+            SearchResults = [new Product { Id = "lettuce", Title = "Lettuce" }]
+        };
+        var items = new StubShoppingListApi
+        {
+            ExistingItems = [new Product { Id = "oat-milk", Title = "Oat Milk" }]
+        };
+        var planner = new StubPlanner
+        {
+            Validation = new ProductValidationResult
+            {
+                ShouldAdd = false,
+                AlreadyInList = true,
+                ProductId = "lettuce",
+                Reason = "Title 'Oat Milk' matches requestedItem 'lechuga' exactly (case-insensitive)."
+            }
+        };
+        var executor = CreateExecutor(search, items, planner);
+
+        var outcome = Assert.Single(await executor.ExecuteAsync(
+            [new PlannedAction { Action = "add_item_to_list", Item = "lechuga" }],
+            "lst-42",
+            "añade lechuga",
+            CancellationToken.None));
+
+        Assert.True(outcome.Ok);
+        Assert.Equal("Lettuce", outcome.ProductTitle);
+        Assert.True(items.AddCalled);
+        Assert.Equal("lettuce", Assert.Single(items.AddedItems).Id);
     }
 
     [Fact]

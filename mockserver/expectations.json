@@ -21,6 +21,40 @@
       "method": "GET",
       "path": "/products/search",
       "queryStringParameters": {
+        "q": [".*([Ll]echuga|[Ll]ettuce).*"]
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"products\":[{\"id\":\"lettuce\",\"title\":\"Lettuce\",\"images\":{},\"packaging\":\"1 head\"}]}"
+    },
+    "priority": 20
+  },
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/products/search",
+      "queryStringParameters": {
+        "q": [".*[Oo]at.*[Mm]ilk.*"]
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"products\":[{\"id\":\"oat-milk\",\"title\":\"Oat Milk\",\"images\":{},\"packaging\":\"1 L\"}]}"
+    },
+    "priority": 20
+  },
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/products/search",
+      "queryStringParameters": {
         "q": [".*[Ww]ater.*"]
       }
     },
@@ -60,7 +94,7 @@
       "headers": {
         "Content-Type": ["application/json"]
       },
-      "body": "{\"products\":[{\"id\":\"oat-milk\",\"title\":\"Oat Milk\",\"images\":{},\"packaging\":\"1 L\"}]}"
+      "body": "{\"products\":[]}"
     }
   },
   {

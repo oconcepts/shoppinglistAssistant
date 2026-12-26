@@ -117,7 +117,7 @@ public sealed class ApiIntegrationTests
         Assert.NotNull(body);
         var outcome = Assert.Single(body.Outcomes);
         Assert.False(outcome.Ok);
-        Assert.Equal("Product already in list.", outcome.Error);
+        Assert.Equal("Selected product is already in the shopping list.", outcome.Error);
         Assert.Equal("añade tomates", body.Message);
         Assert.Equal("No se añadieron productos a la lista de la compra.", body.Response);
         Assert.Equal(["search:tomatoes", "get:lst-42", "validate"], scenario.Calls);

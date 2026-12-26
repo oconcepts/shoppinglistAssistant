@@ -19,6 +19,8 @@ public sealed class ResponseMessageGeneratorTests
 
         Assert.Equal("Milk was added to your shopping list.", message);
         Assert.Equal(0.0, llamaClient.Temperature);
+        Assert.Contains("Use addedProductTitles as the sole source of truth", llamaClient.SystemPrompt);
+        Assert.Contains("if empty, clearly state that no products were added", llamaClient.SystemPrompt);
         using var context = JsonDocument.Parse(llamaClient.UserPrompt);
         Assert.Equal("add milk", context.RootElement.GetProperty("userRequest").GetString());
         Assert.Equal("en-US", context.RootElement.GetProperty("acceptLanguage").GetString());
@@ -40,7 +42,7 @@ public sealed class ResponseMessageGeneratorTests
             CancellationToken.None);
 
         Assert.Equal("Producto Milk añadido a la lista de la compra.", message);
-        Assert.Contains("language specified by acceptLanguage", llamaClient.SystemPrompt);
+        Assert.Contains("Use the highest-q language in acceptLanguage", llamaClient.SystemPrompt);
         using var context = JsonDocument.Parse(llamaClient.UserPrompt);
         Assert.Equal("es-ES", context.RootElement.GetProperty("acceptLanguage").GetString());
     }

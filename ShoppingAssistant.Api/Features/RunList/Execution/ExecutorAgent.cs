@@ -68,26 +68,19 @@ public sealed class ExecutorAgent : IExecutorAgent
                             outcomes[index] = new ActionOutcome(
                                 action.Action,
                                 false,
-                                validation.Reason ?? "No matching product was returned by search.",
-                                null);
-                            continue;
-                        }
-                        if (validation.AlreadyInList)
-                        {
-                            outcomes[index] = new ActionOutcome(
-                                action.Action,
-                                false,
-                                validation.Reason ?? "Product already in list.",
+                                "Planner did not select a product from the search results.",
                                 null);
                             continue;
                         }
 
-                        if (!validation.ShouldAdd)
+                        if (existingItems.Any(existingProduct =>
+                                HasSameId(existingProduct, selectedProduct) ||
+                                HasSameTitle(existingProduct, selectedProduct)))
                         {
                             outcomes[index] = new ActionOutcome(
                                 action.Action,
                                 false,
-                                validation.Reason ?? "No matching product to add.",
+                                "Selected product is already in the shopping list.",
                                 null);
                             continue;
                         }
@@ -150,6 +143,21 @@ public sealed class ExecutorAgent : IExecutorAgent
         return outcomes
             .Select(outcome => outcome ?? throw new InvalidOperationException("An action did not produce an outcome."))
             .ToArray();
+    }
+
+    private static bool HasSameId(Product existingProduct, Product selectedProduct)
+    {
+        return !string.IsNullOrWhiteSpace(selectedProduct.Id) &&
+               string.Equals(existingProduct.Id, selectedProduct.Id, StringComparison.Ordinal);
+    }
+
+    private static bool HasSameTitle(Product existingProduct, Product selectedProduct)
+    {
+        return !string.IsNullOrWhiteSpace(existingProduct.Title) &&
+               string.Equals(
+                   existingProduct.Title.Trim(),
+                   selectedProduct.Title.Trim(),
+                   StringComparison.OrdinalIgnoreCase);
     }
 
 }
