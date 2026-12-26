@@ -1,0 +1,24 @@
+# .NET build and test outputs
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+coverage/
+*.trx
+
+# IDE and user-specific files
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db

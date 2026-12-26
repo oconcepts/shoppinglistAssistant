@@ -152,36 +152,4 @@ public sealed class ExecutorAgent : IExecutorAgent
             .ToArray();
     }
 
-    private static bool HasSameId(Product existingProduct, Product selectedProduct)
-    {
-        return !string.IsNullOrWhiteSpace(selectedProduct.Id) &&
-               string.Equals(existingProduct.Id, selectedProduct.Id, StringComparison.Ordinal);
-    }
-
-    private static Product? FindExactTitleMatch(
-        IReadOnlyList<Product> searchResults,
-        string requestedItem)
-    {
-        var exactMatches = searchResults
-            .Where(product =>
-                !string.IsNullOrWhiteSpace(product.Title) &&
-                string.Equals(
-                    product.Title.Trim(),
-                    requestedItem.Trim(),
-                    StringComparison.OrdinalIgnoreCase))
-            .Take(2)
-            .ToArray();
-
-        return exactMatches.Length == 1 ? exactMatches[0] : null;
-    }
-
-    private static bool HasSameTitle(Product existingProduct, Product selectedProduct)
-    {
-        return !string.IsNullOrWhiteSpace(existingProduct.Title) &&
-               string.Equals(
-                   existingProduct.Title.Trim(),
-                   selectedProduct.Title.Trim(),
-                   StringComparison.OrdinalIgnoreCase);
-    }
-
 }

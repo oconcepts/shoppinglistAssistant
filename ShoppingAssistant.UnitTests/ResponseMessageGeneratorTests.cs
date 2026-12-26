@@ -14,15 +14,35 @@ public sealed class ResponseMessageGeneratorTests
         var message = await generator.GenerateAsync(
             "add milk",
             ["Milk"],
+            "en-US",
             CancellationToken.None);
 
         Assert.Equal("Milk was added to your shopping list.", message);
         Assert.Equal(0.0, llamaClient.Temperature);
         using var context = JsonDocument.Parse(llamaClient.UserPrompt);
         Assert.Equal("add milk", context.RootElement.GetProperty("userRequest").GetString());
+        Assert.Equal("en-US", context.RootElement.GetProperty("acceptLanguage").GetString());
         Assert.Equal(
             "Milk",
             context.RootElement.GetProperty("addedProductTitles")[0].GetString());
+    }
+
+    [Fact]
+    public async Task UsesAcceptLanguageToInstructLlmInsteadOfInferringFromRequest()
+    {
+        var llamaClient = new CapturingLlmClient("Producto Milk añadido a la lista de la compra.");
+        var generator = new ResponseMessageGenerator(llamaClient);
+
+        var message = await generator.GenerateAsync(
+            "add milk",
+            ["Milk"],
+            "es-ES",
+            CancellationToken.None);
+
+        Assert.Equal("Producto Milk añadido a la lista de la compra.", message);
+        Assert.Contains("language specified by acceptLanguage", llamaClient.SystemPrompt);
+        using var context = JsonDocument.Parse(llamaClient.UserPrompt);
+        Assert.Equal("es-ES", context.RootElement.GetProperty("acceptLanguage").GetString());
     }
 
     [Fact]
@@ -31,7 +51,7 @@ public sealed class ResponseMessageGeneratorTests
         var generator = new ResponseMessageGenerator(new CapturingLlmClient(" "));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            generator.GenerateAsync("add milk", [], CancellationToken.None));
+            generator.GenerateAsync("add milk", [], "", CancellationToken.None));
     }
 
     private sealed class CapturingLlmClient(string response) : ILlmClient

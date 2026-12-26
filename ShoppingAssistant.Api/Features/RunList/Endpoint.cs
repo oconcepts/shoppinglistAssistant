@@ -9,6 +9,7 @@ public static class Endpoint
         endpoints.MapPost("/api/list/run", async (
             RunRequest request,
             Handler handler,
+            HttpContext httpContext,
             CancellationToken cancellationToken) =>
         {
             if (string.IsNullOrWhiteSpace(request.ListId))
@@ -17,7 +18,8 @@ public static class Endpoint
             if (string.IsNullOrWhiteSpace(request.Message))
                 return Results.BadRequest(new { error = "message is required" });
 
-            var response = await handler.HandleAsync(request, cancellationToken);
+            var acceptLanguage = httpContext.Request.Headers["Accept-Language"].ToString();
+            var response = await handler.HandleAsync(request, acceptLanguage, cancellationToken);
             return Results.Ok(response);
         });
     }

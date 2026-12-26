@@ -148,6 +148,31 @@ public sealed class ApiIntegrationTests
     }
 
     [Fact]
+    public async Task AcceptLanguageHeaderIsForwardedToResponseGenerator()
+    {
+        var scenario = new Scenario
+        {
+            ItemsToAdd = ["milk"],
+            SearchResults = [new Product { Id = "milk", Title = "Milk" }]
+        };
+        using var factory = CreateFactory(scenario);
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/list/run")
+        {
+            Content = JsonContent.Create(new { listId = "lst-42", message = "add milk" })
+        };
+        request.Headers.AcceptLanguage.ParseAdd("es");
+
+        var response = await client.SendAsync(request);
+        var body = await response.Content.ReadFromJsonAsync<RunResponse>();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(body);
+        Assert.Equal("Producto Milk añadido a la lista de la compra", body.Response);
+        Assert.Equal("es", scenario.ObservedAcceptLanguage);
+    }
+
+    [Fact]
     public async Task MissingSearchMatchDoesNotAddProduct()
     {
         var scenario = new Scenario
@@ -235,7 +260,7 @@ public sealed class ApiIntegrationTests
                         serviceProvider.GetRequiredService<IPlannerAgent>()));
 
                 services.RemoveAll<IResponseMessageGenerator>();
-                services.AddSingleton<IResponseMessageGenerator, StubResponseMessageGenerator>();
+                services.AddSingleton<IResponseMessageGenerator>(new StubResponseMessageGenerator(scenario));
             });
         });
     }
@@ -257,6 +282,7 @@ public sealed class ApiIntegrationTests
         public bool AddSucceeds { get; init; } = true;
         public int PlanCalls { get; set; }
         public int AddCalls { get; set; }
+        public string? ObservedAcceptLanguage { get; set; }
         public List<string> Calls { get; } = [];
         public List<IReadOnlyList<Product>> AddedItems { get; } = [];
         public List<string> ValidatedRequestedItems { get; } = [];
@@ -334,14 +360,17 @@ public sealed class ApiIntegrationTests
         }
     }
 
-    private sealed class StubResponseMessageGenerator : IResponseMessageGenerator
+    private sealed class StubResponseMessageGenerator(Scenario scenario) : IResponseMessageGenerator
     {
         public Task<string> GenerateAsync(
             string userRequest,
             IReadOnlyList<string> addedProductTitles,
+            string acceptLanguage,
             CancellationToken cancellationToken)
         {
-            var isSpanish = userRequest.Contains("añade", StringComparison.OrdinalIgnoreCase);
+            scenario.ObservedAcceptLanguage = acceptLanguage;
+            var isSpanish = acceptLanguage.StartsWith("es", StringComparison.OrdinalIgnoreCase) ||
+                            userRequest.Contains("añade", StringComparison.OrdinalIgnoreCase);
             if (addedProductTitles.Count == 0)
             {
                 return Task.FromResult(isSpanish

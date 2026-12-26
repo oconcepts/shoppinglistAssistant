@@ -16,7 +16,10 @@ public sealed class Handler
         _responseMessageGenerator = responseMessageGenerator;
     }
 
-    public async Task<RunResponse> HandleAsync(RunRequest request, CancellationToken cancellationToken)
+    public async Task<RunResponse> HandleAsync(
+        RunRequest request,
+        string acceptLanguage,
+        CancellationToken cancellationToken)
     {
         var plan = await _planner.PlanAsync(request.Message, cancellationToken);
         var outcomes = await _executor.ExecuteAsync(
@@ -32,6 +35,7 @@ public sealed class Handler
         var message = await _responseMessageGenerator.GenerateAsync(
             request.Message,
             addedProductTitles,
+            acceptLanguage,
             cancellationToken);
 
         return new RunResponse(
