@@ -19,7 +19,7 @@ public sealed class LinkBuilder
         {
             "search_product" =>
                 $"{baseUrl}/search?q={Uri.EscapeDataString(userInput)}",
-            "get_items_in_list" or "add_item_to_list" or "add_item_in_list" =>
+            "add_item_to_list" =>
                 $"{baseUrl}/lists/{Uri.EscapeDataString(listId)}",
             _ => null
         };

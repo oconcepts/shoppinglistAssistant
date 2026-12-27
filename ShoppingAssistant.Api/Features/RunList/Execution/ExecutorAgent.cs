@@ -107,7 +107,7 @@ public sealed class ExecutorAgent : IExecutorAgent
         {
             var products = pendingAdditions
                 .Select(addition => addition.Product)
-                .DistinctBy(product => product.Title, StringComparer.OrdinalIgnoreCase)
+                .DistinctBy(product => product.Id, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
             try

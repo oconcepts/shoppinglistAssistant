@@ -43,16 +43,37 @@ The search service is expected to expose `GET /products/search?q={query}` and re
 
 ## Run with Docker Compose
 
-Docker Compose starts the API, llama.cpp, and a MockServer configured with sample search and list responses. The first run downloads the configured model.
+The default Compose setup runs the API, llama.cpp, and a MockServer configured with sample search and list responses. The first run downloads the configured model.
+
+```mermaid
+flowchart LR
+    Client -->|"HTTP :8081"| API
+    API -->|"Private network · LLM requests :8080"| Llama["llama.cpp server"]
+    API -->|"Product search and list requests :1080"| MockServer["MockServer"]
+    ModelDownloader["Model downloader"] -->|"Downloads model"| ModelVolume[("llama-models volume")]
+    ModelVolume -->|"Provides model file"| Llama
+    Expectations["mockserver/expectations.json"] -->|"Initializes responses"| MockServer
+```
+
+The API is exposed to the host on port `8081`; it sends language-model requests to llama.cpp over a private network shared only by those two services, and product-search and shopping-list requests to MockServer. The llama.cpp port is not published to the host. The model downloader stores the configured model in the shared `llama-models` volume, which llama.cpp reads. MockServer loads its sample responses from `mockserver/expectations.json`.
 
 ```sh
-cp .env.example .env
 docker compose up --build
 ```
 
-By default, the API is available at `http://localhost:8081`. The compose configuration can be adjusted through `.env`; in particular, `LLAMA_MODEL_URL` controls the model download.
+By default, the API is available at `http://localhost:8081`. The Compose configuration can be adjusted through `.env`; in particular, `LLAMA_MODEL_URL` controls the model download.
 
-To run the API outside Compose, configure `Llama:BaseUrl`, `Llama:Model`, `Apis:SearchBaseUrl`, `Apis:ItemsBaseUrl`, and `Web:BaseUrl`. Defaults are in `ShoppingAssistant.Api/appsettings.json`.
+### Debug the API locally
+
+For host-based debugging, the VS Code launch task starts llama.cpp and MockServer with the debug Compose override, then launches the API under the debugger. This override publishes llama.cpp on `127.0.0.1:8080` and opens its Compose network; the API uses the local service URLs configured in `.vscode/launch.json`.
+
+To start these dependencies manually instead, run:
+
+```sh
+docker compose --env-file .env -f docker-compose.yml -f docker-compose.debug.yml up --detach --wait llama-server mockserver
+```
+
+The isolated default setup remains available with `docker compose up --build`; it does not publish llama.cpp to the host.
 
 ## Test
 

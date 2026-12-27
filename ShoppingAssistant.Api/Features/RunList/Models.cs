@@ -46,7 +46,7 @@ public sealed record ActionOutcome(
     [property: JsonPropertyName("ok")] bool Ok,
     [property: JsonPropertyName("error")] string? Error,
     [property: JsonPropertyName("link")] string? Link,
-    [property: JsonIgnore] string? ProductTitle = null);
+    [property: JsonPropertyName("productTitle")] string? ProductTitle = null);
 
 public sealed record RunResponse(
     [property: JsonPropertyName("listId")] string ListId,

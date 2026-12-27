@@ -1,8 +1,8 @@
 services:
   llama-server:
     image: ghcr.io/ggml-org/llama.cpp:server
-    ports:
-      - "${LLAMA_PORT:-8080}:8080"
+    networks:
+      - llama-private
     environment:
       LLAMA_ARG_MODEL: /models/qwen3.5.gguf
       LLAMA_ARG_HOST: 0.0.0.0
@@ -48,6 +48,9 @@ services:
       Apis__SearchBaseUrl: "${SEARCH_API_BASE_URL:-http://mockserver:1080}"
       Apis__ItemsBaseUrl: "${ITEMS_API_BASE_URL:-http://mockserver:1080}"
       Web__BaseUrl: "${WEB_BASE_URL:-https://app.example.com}"
+    networks:
+      - default
+      - llama-private
     depends_on:
       llama-server:
         condition: service_healthy
@@ -58,3 +61,7 @@ services:
 
 volumes:
   llama-models:
+
+networks:
+  llama-private:
+    internal: true

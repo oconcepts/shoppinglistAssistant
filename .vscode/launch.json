@@ -15,7 +15,7 @@
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "http://localhost:5125",
-        "Llama__BaseUrl": "http://localhost:8080",
+        "Llama__BaseUrl": "http://127.0.0.1:8080",
         "Apis__SearchBaseUrl": "http://localhost:1080",
         "Apis__ItemsBaseUrl": "http://localhost:1080"
       }
